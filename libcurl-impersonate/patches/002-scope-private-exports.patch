@@ -1,0 +1,10 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -634,6 +634,7 @@
+       ${_shadow_avoid_cmake_args}
+       -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}
+       -DCMAKE_INSTALL_LIBDIR=lib
+       ${_toolchain_cmake_args}
++      "-DCMAKE_SHARED_LINKER_FLAGS=${CI_CURL_SHARED_LINKER_FLAGS}"
+       -DCMAKE_POSITION_INDEPENDENT_CODE=ON
+       ${_curl_staged_dependency_args}

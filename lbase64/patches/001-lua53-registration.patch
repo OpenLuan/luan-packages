@@ -1,0 +1,13 @@
+--- a/lbase64.c
++++ b/lbase64.c
+@@ -112,6 +112,10 @@
+ LUALIB_API int luaopen_base64(lua_State *L)
+ {
++#if LUA_VERSION_NUM >= 502
++ luaL_newlib(L,R);
++#else
+  luaL_register(L,MYNAME,R);
++#endif
+  lua_pushliteral(L,"version");			/** version */
+  lua_pushliteral(L,MYVERSION);
+  lua_settable(L,-3);

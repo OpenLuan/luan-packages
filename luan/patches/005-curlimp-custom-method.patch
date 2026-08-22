@@ -1,0 +1,12 @@
+--- a/curl-impersonate/luacurlimp.c
++++ b/curl-impersonate/luacurlimp.c
+@@ -571,6 +571,9 @@
+     } else if (strcmp(method, "GET") != 0) {
+         curl_easy_setopt(r->easy, CURLOPT_CUSTOMREQUEST, method);
+         if (body) {
++            /* POSTFIELDS internally selects POST even for a custom PUT.
++             * Preserve custom methods on 301/302, but let 303 become GET. */
++            curl_easy_setopt(r->easy, CURLOPT_POSTREDIR, CURL_REDIR_POST_301 | CURL_REDIR_POST_302);
+             curl_easy_setopt(r->easy, CURLOPT_POSTFIELDSIZE_LARGE, (curl_off_t)body_len);
+             curl_easy_setopt(r->easy, CURLOPT_COPYPOSTFIELDS, body);
+         }

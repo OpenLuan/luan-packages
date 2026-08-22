@@ -1,0 +1,12 @@
+<%+
+    local sys = require "luci.sys"
+    local logs = sys.exec("logread 2>/dev/null | grep -E '(^| )(fan|luan|Luan)($|[^a-zA-Z])' | tail -n 200")
+-%>
+
+<fieldset class="cbi-section">
+    <legend><%:Luan Logs%></legend>
+    <p class="cbi-value-description"><%:Recent Luan and LuaFan service messages.%></p>
+    <textarea id="luan-log-output" readonly="readonly" style="width:100%;min-height:32em;font-family:monospace;white-space:pre;overflow:auto;"><%=luci.util.pcdata(logs or "")%></textarea>
+    <br />
+    <input type="button" class="cbi-button cbi-button-apply" value="<%:Refresh%>" onclick="window.location.reload();" />
+</fieldset>

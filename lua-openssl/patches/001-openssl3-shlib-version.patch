@@ -1,0 +1,12 @@
+--- a/src/openssl.h
++++ b/src/openssl.h
+@@ -30,6 +30,10 @@
+ #include <openssl/ts.h>
+ 
++#ifndef SHLIB_VERSION_NUMBER
++#define SHLIB_VERSION_NUMBER OPENSSL_VERSION_STR
++#endif
++
+ /*-
+ * Numeric release version identifier:
+ * MNNFFPPS: major minor fix patch status

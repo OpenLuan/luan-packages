@@ -1,0 +1,73 @@
+diff -ru lo_orig/src/misc.c lo_mod/src/misc.c
+--- lo_orig/src/misc.c	2016-11-12 20:23:40.000000000 +0800
++++ lo_mod/src/misc.c	2026-08-03 04:51:22.028725477 +0800
+@@ -191,7 +191,6 @@
+ static int iPadding[] =
+ {
+   RSA_PKCS1_PADDING,
+-  RSA_SSLV23_PADDING,
+   RSA_NO_PADDING,
+   RSA_PKCS1_OAEP_PADDING,
+   RSA_X931_PADDING,
+diff -ru lo_orig/src/pkcs7.c lo_mod/src/pkcs7.c
+--- lo_orig/src/pkcs7.c	2016-11-12 20:23:40.000000000 +0800
++++ lo_mod/src/pkcs7.c	2026-08-03 04:51:22.028725477 +0800
+@@ -125,7 +125,7 @@
+   return openssl_pushresult(L, ret);
+ }
+ 
+-static int PKCS7_type_is_other(PKCS7* p7)
++static int lua_PKCS7_type_is_other(PKCS7* p7)
+ {
+   int isOther = 1;
+ 
+@@ -148,11 +148,11 @@
+   return isOther;
+ }
+ 
+-static ASN1_OCTET_STRING *PKCS7_get_octet_string(PKCS7 *p7)
++static ASN1_OCTET_STRING *lua_PKCS7_get_octet_string(PKCS7 *p7)
+ {
+   if (PKCS7_type_is_data(p7))
+     return p7->d.data;
+-  if (PKCS7_type_is_other(p7) && p7->d.other
++  if (lua_PKCS7_type_is_other(p7) && p7->d.other
+       && (p7->d.other->type == V_ASN1_OCTET_STRING))
+     return p7->d.other->value.octet_string;
+   return NULL;
+@@ -379,7 +379,7 @@
+     break;
+   case NID_pkcs7_signed:
+     si_sk = p7->d.sign->signer_info;
+-    os = PKCS7_get_octet_string(p7->d.sign->contents);
++    os = lua_PKCS7_get_octet_string(p7->d.sign->contents);
+     /* If detached data then the content is excluded */
+     if (PKCS7_type_is_data(p7->d.sign->contents) && p7->detached)
+     {
+@@ -394,7 +394,7 @@
+     break;
+ 
+   case NID_pkcs7_digest:
+-    os = PKCS7_get_octet_string(p7->d.digest->contents);
++    os = lua_PKCS7_get_octet_string(p7->d.digest->contents);
+     /* If detached data then the content is excluded */
+     if (PKCS7_type_is_data(p7->d.digest->contents) && p7->detached)
+     {
+@@ -631,7 +631,7 @@
+     break;
+   case NID_pkcs7_signed:
+     si_sk = p7->d.sign->signer_info;
+-    os = PKCS7_get_octet_string(p7->d.sign->contents);
++    os = lua_PKCS7_get_octet_string(p7->d.sign->contents);
+     /* If detached data then the content is excluded */
+     if (PKCS7_type_is_data(p7->d.sign->contents) && p7->detached)
+     {
+@@ -646,7 +646,7 @@
+     break;
+ 
+   case NID_pkcs7_digest:
+-    os = PKCS7_get_octet_string(p7->d.digest->contents);
++    os = lua_PKCS7_get_octet_string(p7->d.digest->contents);
+     /* If detached data then the content is excluded */
+     if (PKCS7_type_is_data(p7->d.digest->contents) && p7->detached)
+     {

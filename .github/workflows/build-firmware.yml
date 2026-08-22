@@ -1,0 +1,41 @@
+name: Build jd01-32m firmware
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build firmware (download + compile stages)
+        # The Dockerfile copies the repository as "luan-packages/" from its
+        # parent directory, so the build context is the parent of the checkout.
+        run: docker build --target compile --tag lede-jd01-32m-build --file "$GITHUB_WORKSPACE/build/lede/Dockerfile" "$GITHUB_WORKSPACE/.."
+
+      - name: Extract artifacts and generate checksums
+        run: |
+          cid=$(docker create lede-jd01-32m-build)
+          mkdir -p firmware
+          docker cp "$cid:/out/." firmware/
+          docker rm "$cid"
+          cd firmware
+          find packages targets -type f -print0 | sort -z | xargs -0 sha256sum > checksums.sha256
+          sha256sum -c --quiet checksums.sha256
+          ls -la targets/*.bin
+
+      - name: Upload firmware artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lede-jd01-32m-firmware
+          path: firmware/
+          retention-days: 30

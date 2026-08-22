@@ -1,0 +1,35 @@
+--- a/agent_tools_http.lua
++++ b/agent_tools_http.lua
+@@ -253,2 +253,15 @@
+-    local follow = args.follow_redirects or false
+-    local max_redir = args.max_redirects or 5
++    local follow = args.follow_redirects
++    if follow == nil then follow = false end
++    if type(follow) ~= "boolean" then return err("follow_redirects must be a boolean") end
++    local max_redir = args.max_redirects
++    if max_redir == nil then max_redir = 5 end
++    if type(max_redir) ~= "number" or max_redir ~= max_redir or max_redir < 0 or max_redir > 100 or max_redir % 1 ~= 0 then
++        return err("max_redirects must be an integer from 0 to 100")
++    end
++    if follow then
++        for k in pairs(flat_headers) do
++            if type(k) == "string" and k:lower() == "x-internal-token" then
++                return err("automatic redirects forbidden with X-Internal-Token")
++            end
++        end
++    end
+@@ -268,2 +282,1 @@
+-        -- curlimp follows redirects internally; avoid the fan.http manual redirect loop.
+-        max_redir = 0
++        -- The native binding owns the entire redirect chain and timeout.
+@@ -277,1 +290,1 @@
+-    for i = 1, max_redir + 1 do
++    for i = 1, (curlimp_mod and 1 or max_redir + 1) do
+@@ -290,2 +303,4 @@
+                 verify = ssl_verify,
++                follow_redirects = follow,
++                max_redirects = max_redir,
+             }
+@@ -325,1 +340,1 @@
+-        if follow and code and code >= 300 and code < 400 and location then
++        if not curlimp_mod and follow and code and code >= 300 and code < 400 and location then

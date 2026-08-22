@@ -1,0 +1,52 @@
+<%#
+    Luan service status display template
+-%>
+
+<%
+    local sys = require "luci.sys"
+    local running = sys.call("pgrep -f '/usr/bin/fan.*core.lua' >/dev/null 2>&1") == 0
+%>
+
+<fieldset class="cbi-section">
+    <legend><%:Service Status%></legend>
+    <table class="cbi-section-table" style="width:100%;">
+        <tr>
+            <td style="width:33%;"><%:Status%>:</td>
+            <td>
+                <% if running then %>
+                    <span style="color:green;font-weight:bold;"><%:Running%></span>
+                <% else %>
+                    <span style="color:red;font-weight:bold;"><%:Stopped%></span>
+                <% end %>
+            </td>
+        </tr>
+        <tr>
+            <td><%:Actions%>:</td>
+            <td>
+                <input type="button" class="cbi-button cbi-button-apply" value="<%:Start%>"
+                    onclick="luan_action('start')" <% if running then %>disabled<% end %> />
+                <input type="button" class="cbi-button cbi-button-reset" value="<%:Stop%>"
+                    onclick="luan_action('stop')" <% if not running then %>disabled<% end %> />
+                <input type="button" class="cbi-button cbi-button-save" value="<%:Restart%>"
+                    onclick="luan_action('restart')" />
+            </td>
+        </tr>
+    </table>
+</fieldset>
+
+<script type="text/javascript">
+function luan_action(action) {
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', '<%=luci.dispatcher.build_url("admin", "services", "luan", "action")%>?action=' + action, true);
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState === 4) {
+            if (xhr.status === 200) {
+                window.location.reload();
+            } else {
+                alert('Action failed: ' + xhr.responseText);
+            }
+        }
+    };
+    xhr.send(null);
+}
+</script>

@@ -1,0 +1,17 @@
+--- a/lmd5.c
++++ b/lmd5.c
+@@ -120,8 +120,14 @@
+ 
+ LUALIB_API int luaopen_md5(lua_State *L)
+ {
+  luaL_newmetatable(L,MYTYPE);
++#if LUA_VERSION_NUM >= 502
++ lua_pushvalue(L,-1);
++ lua_setglobal(L,MYNAME);
++ luaL_setfuncs(L,R,0);
++#else
+  lua_setglobal(L,MYNAME);
+  luaL_register(L,MYNAME,R);
++#endif
+  lua_pushliteral(L,"version");			/** version */
+  lua_pushliteral(L,MYVERSION);

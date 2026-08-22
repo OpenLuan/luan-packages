@@ -1,0 +1,16 @@
+# Included after upstream URL declarations, before ExternalProject_Add calls.
+if(NOT CI_DL_DIR OR NOT IS_DIRECTORY "${CI_DL_DIR}")
+  message(FATAL_ERROR "CI_DL_DIR must point to the prepared OpenWrt dl directory")
+endif()
+set(ZLIB_URL "file://${CI_DL_DIR}/zlib-1.3.1.tar.gz")
+set(ZSTD_URL "file://${CI_DL_DIR}/zstd-1.5.7.tar.gz")
+set(BROTLI_URL "file://${CI_DL_DIR}/brotli-1.2.0.tar.gz")
+set(BORINGSSL_URL "file://${CI_DL_DIR}/156c7b75ae9b8c3b3f847acf264f17594c3859fb.zip")
+set(NGHTTP2_URL "file://${CI_DL_DIR}/nghttp2-1.63.0.tar.bz2")
+set(NGTCP2_URL "file://${CI_DL_DIR}/ngtcp2-1.20.0.tar.bz2")
+set(NGHTTP3_URL "file://${CI_DL_DIR}/nghttp3-1.15.0.tar.bz2")
+set(CARES_URL "file://${CI_DL_DIR}/c-ares-1.34.8.tar.gz")
+set(CURL_URL "file://${CI_DL_DIR}/curl-8_22_0.tar.gz")
+# A private shared object must not export BoringSSL/HTTP/compression symbols.
+file(WRITE "${CMAKE_BINARY_DIR}/ci-exports.map" "CURLIMP_PRIVATE_1 { global: curl_*; local: *; };\n")
+set(CI_CURL_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--exclude-libs,ALL -Wl,-Bsymbolic-functions -Wl,--version-script=${CMAKE_BINARY_DIR}/ci-exports.map")

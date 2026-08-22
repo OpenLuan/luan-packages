@@ -1,0 +1,22 @@
+# OpenWrt build artifacts
+*.o
+*.so
+*.ipk
+*.bin
+*.img.gz
+
+# Editor/OS
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Build directories
+dl/
+build_dir/
+staging_dir/
+tmp/
+
+# Local-only compatibility bind for an existing development container
+/build/lede/compile-offline.sh

@@ -1,0 +1,17 @@
+--- a/curl-impersonate/luacurlimp.c
++++ b/curl-impersonate/luacurlimp.c
+@@ -694,10 +694,13 @@
+         free(r->cancel_err);
+         free(r);
+     }
+-    while (ci_sockets) sock_free(ci_sockets);
+     if (ci_multi) {
++        /* Closing cached connections can call multi_socket_cb with sockp.
++         * Keep assigned socket states alive until curl finishes cleanup. */
+         curl_multi_cleanup(ci_multi);
+         ci_multi = NULL;
+     }
++    /* CURL_POLL_REMOVE normally freed these; release any remaining states. */
++    while (ci_sockets) sock_free(ci_sockets);
+     ci_running = 0;
+ }
