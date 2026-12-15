@@ -17,10 +17,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build firmware (download + compile stages)
+      - name: Build download stage from scratch (prepare image)
         # The Dockerfile copies the repository as "luan-packages/" from its
         # parent directory, so the build context is the parent of the checkout.
-        run: docker build --target compile --tag lede-jd01-32m-build --file "$GITHUB_WORKSPACE/build/lede/Dockerfile" "$GITHUB_WORKSPACE/.."
+        # The compile stage uses FROM ${DOWNLOAD_IMAGE}, so this image must
+        # exist locally before the compile stage can build from scratch.
+        run: docker build --target download --tag lede-luan-download:jd01-32m --file "$GITHUB_WORKSPACE/build/lede/Dockerfile" "$GITHUB_WORKSPACE/.."
+
+      - name: Compile firmware from scratch (offline)
+        # --network none mirrors the verified local flow: compilation consumes
+        # only the verified sources cached in the download stage's dl/.
+        run: docker build --network none --target compile --tag lede-jd01-32m-build --file "$GITHUB_WORKSPACE/build/lede/Dockerfile" "$GITHUB_WORKSPACE/.."
 
       - name: Extract artifacts and generate checksums
         run: |
