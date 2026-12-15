@@ -13,6 +13,9 @@ RUN git init openwrt && cd openwrt && git remote add origin https://github.com/c
     git fetch --depth 1 origin f9dcc54b24e3f7fc7e8cd6db05f9e545eff67486 && git checkout --detach FETCH_HEAD
 WORKDIR /home/docker/openwrt
 RUN sed -i 's|https://git.openwrt.org/feed/packages.git|https://github.com/openwrt/packages.git|' feeds.conf.default && \
+    sed -i -e '/mirrors\.aliyun\.com/d' -e '/mirrors\.tencent\.com/d' \
+        -e '/mirror\.nju\.edu\.cn/d' -e '/mirrors\.hust\.edu\.cn/d' -e '/mirrors\.ustc\.edu\.cn/d' \
+        scripts/download.pl && \
     ./scripts/feeds update -a && ./scripts/feeds install -a
 COPY --chown=docker:docker luan-packages /build/luan-packages
 RUN git apply /build/luan-packages/build/lede/jd01-32m.patch && \
