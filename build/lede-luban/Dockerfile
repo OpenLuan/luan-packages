@@ -19,7 +19,15 @@ RUN sed -i 's|https://git.openwrt.org/feed/packages.git|https://github.com/openw
     ./scripts/feeds update -a && ./scripts/feeds install -a
 # jdcloud_re-cp-02 (JDCloud RE-CP-02, a.k.a. LuBan) ships natively in this lede
 # baseline with the same 16MB flash partition layout as the historical custom
-# jdcloud_luban device, so no device patch is needed here.
+# jdcloud_luban device, so no device patch is needed here. Its Wi-Fi 6 chip
+# (MT7915) is covered by the device's own DEVICE_PACKAGES
+# (kmod-mt7915-firmware), but kmod-mt7915e depends on @DRIVER_11AX_SUPPORT —
+# a hidden bool in hostapd's Config.in that nothing selects, so defconfig
+# silently dropped the package. Give it a prompt so the config seed below
+# can enable it explicitly.
+RUN sed -i '/^config DRIVER_11AX_SUPPORT$/,/^$/s/^\tbool$/\tbool "MediaTek 802.11ax (Wi-Fi 6) support"/' \
+        package/network/services/hostapd/Config.in && \
+    grep -q 'bool "MediaTek 802.11ax (Wi-Fi 6) support"' package/network/services/hostapd/Config.in
 COPY --chown=docker:docker luan-packages /build/luan-packages
 RUN rm -rf package/feeds/packages/lua-openssl package/feeds/packages/lua-lsqlite3 \
         package/feeds/telephony/baresip package/feeds/luci/luci-app-samba \
@@ -31,14 +39,19 @@ RUN rm -rf package/feeds/packages/lua-openssl package/feeds/packages/lua-lsqlite
     cp -a /build/luan-packages/luan/Makefile /build/luan-packages/luan/files /build/luan-packages/luan/patches package/luan/ && \
     cp -a /build/luan-packages/luci-app-luan package/luci-app-luan
 # Size-budget config for the 16MB flash (firmware partition 0xf70000 = 15808K):
-# - squashfs block size 64k instead of the 256k default (better ratio on a
-#   small rootfs; historical luban builds also considered 1024)
+# - squashfs block size 1024k: measured on a real untrimmed rootfs tree,
+#   larger blocks compress better with xz (64k: 14,905,206B / 256k:
+#   14,002,189B / 512k: 13,668,074B / 1024k: 13,454,478B), so the historical
+#   64k guess was counter-productive.
 # - drop coremark and use ip-tiny instead of ip-full (historical luban device
 #   trimmed the same class of extras)
+# - CONFIG_DRIVER_11AX_SUPPORT=y enables the now-promptable Wi-Fi 6 gate so
+#   the device's kmod-mt7915-firmware/kmod-mt7915e resolve (see patch above)
 RUN printf '%s\n' \
     'CONFIG_TARGET_ramips=y' 'CONFIG_TARGET_ramips_mt7621=y' \
     'CONFIG_TARGET_ramips_mt7621_DEVICE_jdcloud_re-cp-02=y' \
-    'CONFIG_TARGET_SQUASHFS_BLOCK_SIZE=64' \
+    'CONFIG_TARGET_SQUASHFS_BLOCK_SIZE=1024' \
+    'CONFIG_DRIVER_11AX_SUPPORT=y' \
     'CONFIG_PACKAGE_luafan2=y' 'CONFIG_PACKAGE_luan=y' 'CONFIG_PACKAGE_libcurl-impersonate=y' \
     'CONFIG_PACKAGE_lua-curlimp=y' 'CONFIG_PACKAGE_libstdcpp=y' 'CONFIG_PACKAGE_lua-openssl=y' \
     'CONFIG_PACKAGE_lua-lmd5=y' 'CONFIG_PACKAGE_lbase64=y' 'CONFIG_PACKAGE_lzlib=y' \
@@ -52,7 +65,10 @@ RUN printf '%s\n' \
     make defconfig > /tmp/luan-defconfig.log 2>&1 && cat /tmp/luan-defconfig.log && \
     ! grep -q 'recursive dependency detected' /tmp/luan-defconfig.log
 RUN set -eu; grep -qx 'CONFIG_TARGET_ramips_mt7621_DEVICE_jdcloud_re-cp-02=y' .config; \
-    grep -qx 'CONFIG_TARGET_SQUASHFS_BLOCK_SIZE=64' .config; \
+    grep -qx 'CONFIG_TARGET_SQUASHFS_BLOCK_SIZE=1024' .config; \
+    grep -qx 'CONFIG_DRIVER_11AX_SUPPORT=y' .config; \
+    grep -qx 'CONFIG_PACKAGE_kmod-mt7915-firmware=y' .config; \
+    grep -qx 'CONFIG_PACKAGE_kmod-mt7915e=y' .config; \
     for p in luan luafan2 libcurl-impersonate lua-curlimp libstdcpp lua-openssl lua-lmd5 lbase64 lzlib lsqlite3 lua-iconv luafilesystem53 luci-app-luan; do grep -qx "CONFIG_PACKAGE_${p}=y" .config; done; \
     grep -qx 'CONFIG_PACKAGE_luci-ssl-openssl=y' .config; \
     grep -qx 'CONFIG_PACKAGE_libustream-openssl=y' .config; \

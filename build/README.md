@@ -5,6 +5,8 @@ Use `prepare` then `compile` (`download` is a prepare alias). No externally prep
 ```sh
 sh luan-packages/build/lede/build.sh prepare
 sh luan-packages/build/lede/build.sh compile
+sh luan-packages/build/lede-luban/build.sh prepare
+sh luan-packages/build/lede-luban/build.sh compile
 sh luan-packages/build/openwrt-arm64/build.sh prepare
 sh luan-packages/build/openwrt-arm64/build.sh compile
 sh luan-packages/build/openwrt-arm64-23.05/build.sh prepare
@@ -18,6 +20,7 @@ Compile creates a temporary `--network none` container from the download image. 
 | Helper | Source | Target | Download image |
 | --- | --- | --- | --- |
 | lede | coolsnowwolf/lede f9dcc54b24e3f7fc7e8cd6db05f9e545eff67486 | ramips/mt7621/jdcloud_re-sp-01b-32m | lede-luan-download:jd01-32m |
+| lede-luban | coolsnowwolf/lede f9dcc54b24e3f7fc7e8cd6db05f9e545eff67486 | ramips/mt7621/jdcloud_re-cp-02 | lede-luan-download:luban |
 | openwrt-arm64 | OpenWrt v24.10.8 | armsr/armv8/generic | openwrt-luan-download:24.10-arm64 |
 | openwrt-arm64-23.05 | OpenWrt v23.05.6 | armsr/armv8/generic | openwrt-luan-download:23.05-arm64 |
 
