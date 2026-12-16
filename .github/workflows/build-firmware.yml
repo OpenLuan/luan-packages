@@ -1,37 +1,102 @@
-name: Build jd01-32m firmware
+name: Build firmware
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      profiles:
+        description: 'Build profile to compile'
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - lede-jd01-32m
+          - openwrt-24.10-arm64
+          - openwrt-23.05-arm64
 
 concurrency:
   group: firmware-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build-firmware:
+  resolve:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    outputs:
+      profiles: ${{ steps.set.outputs.profiles }}
+    steps:
+      - id: set
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo 'profiles=["lede-jd01-32m"]' >> "$GITHUB_OUTPUT"
+          elif [ "${{ inputs.profiles }}" = "all" ]; then
+            echo 'profiles=["lede-jd01-32m","openwrt-24.10-arm64","openwrt-23.05-arm64"]' >> "$GITHUB_OUTPUT"
+          else
+            echo "profiles=[\"${{ inputs.profiles }}\"]" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ${{ fromJSON(needs.resolve.outputs.profiles) }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Resolve profile
+        id: prof
+        run: |
+          case "${{ matrix.profile }}" in
+            lede-jd01-32m)
+              {
+                echo 'dockerfile=build/lede/Dockerfile'
+                echo 'download_tag=lede-luan-download:jd01-32m'
+                echo 'build_tag=lede-jd01-32m-build'
+                echo 'artifact=lede-jd01-32m-firmware'
+              } >> "$GITHUB_OUTPUT"
+              ;;
+            openwrt-24.10-arm64)
+              {
+                echo 'dockerfile=build/openwrt-arm64/Dockerfile'
+                echo 'download_tag=openwrt-luan-download:24.10-arm64'
+                echo 'build_tag=openwrt-24.10-arm64-build'
+                echo 'artifact=openwrt-24.10-arm64-firmware'
+              } >> "$GITHUB_OUTPUT"
+              ;;
+            openwrt-23.05-arm64)
+              {
+                echo 'dockerfile=build/openwrt-arm64-23.05/Dockerfile'
+                echo 'download_tag=openwrt-luan-download:23.05-arm64'
+                echo 'build_tag=openwrt-23.05-arm64-build'
+                echo 'artifact=openwrt-23.05-arm64-firmware'
+              } >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "unknown profile: ${{ matrix.profile }}" >&2
+              exit 1
+              ;;
+          esac
 
       - name: Build download stage from scratch (prepare image)
         # The Dockerfile copies the repository as "luan-packages/" from its
         # parent directory, so the build context is the parent of the checkout.
         # The compile stage uses FROM ${DOWNLOAD_IMAGE}, so this image must
         # exist locally before the compile stage can build from scratch.
-        run: docker build --target download --tag lede-luan-download:jd01-32m --file "$GITHUB_WORKSPACE/build/lede/Dockerfile" "$GITHUB_WORKSPACE/.."
+        run: docker build --target download --tag "${{ steps.prof.outputs.download_tag }}" --file "$GITHUB_WORKSPACE/${{ steps.prof.outputs.dockerfile }}" "$GITHUB_WORKSPACE/.."
 
       - name: Compile firmware from scratch (offline)
         # --network none mirrors the verified local flow: compilation consumes
         # only the verified sources cached in the download stage's dl/.
-        run: docker build --network none --target compile --tag lede-jd01-32m-build --file "$GITHUB_WORKSPACE/build/lede/Dockerfile" "$GITHUB_WORKSPACE/.."
+        run: docker build --network none --target compile --tag "${{ steps.prof.outputs.build_tag }}" --file "$GITHUB_WORKSPACE/${{ steps.prof.outputs.dockerfile }}" "$GITHUB_WORKSPACE/.."
 
       - name: Extract artifacts and generate checksums
         run: |
-          cid=$(docker create lede-jd01-32m-build)
+          cid=$(docker create "${{ steps.prof.outputs.build_tag }}")
           mkdir -p firmware
           docker cp "$cid:/out/." firmware/
           docker rm "$cid"
@@ -43,6 +108,6 @@ jobs:
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lede-jd01-32m-firmware
+          name: ${{ steps.prof.outputs.artifact }}
           path: firmware/
           retention-days: 30

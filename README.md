@@ -35,11 +35,23 @@ The LEDE helper includes the JD01-32M device patch and selects `luci-ssl-openssl
 
 ### GitHub Actions
 
-Every push to `main` (and manual `workflow_dispatch`) triggers
-`.github/workflows/build-firmware.yml`. It builds the LEDE
-`jdcloud_re-sp-01b-32m` image end to end on an `ubuntu-latest` runner and
-uploads `packages/`, `targets/` and generated SHA256 checksums as the
-`lede-jd01-32m-firmware` artifact, retained for 30 days.
+Every push to `main` triggers `.github/workflows/build-firmware.yml` and
+builds the LEDE `jdcloud_re-sp-01b-32m` image end to end on `ubuntu-latest`
+runners. `workflow_dispatch` lets you pick a build profile instead:
+
+| Profile | Baseline | Target | Artifact |
+| --- | --- | --- | --- |
+| `lede-jd01-32m` | coolsnowwolf/lede `f9dcc54b2` | `ramips/mt7621/jdcloud_re-sp-01b-32m` | `lede-jd01-32m-firmware` |
+| `openwrt-24.10-arm64` | OpenWrt `v24.10.8` | `armsr/armv8/generic` | `openwrt-24.10-arm64-firmware` |
+| `openwrt-23.05-arm64` | OpenWrt `v23.05.6` | `armsr/armv8/generic` | `openwrt-23.05-arm64-firmware` |
+| `all` | all of the above (parallel jobs) | | |
+
+Each profile runs as an independent matrix job: a from-scratch `download`
+stage followed by an offline `--network none` compile, uploading `packages/`,
+`targets/` and generated SHA256 checksums, retained for 30 days. Adding a new
+baseline/target combination means adding a `build/<helper>/Dockerfile` with
+the same `download` + `compile` stage layout and one entry each in the
+workflow's `resolve` and profile-mapping steps.
 
 ### Source context
 
