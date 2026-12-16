@@ -48,10 +48,11 @@ runners. `workflow_dispatch` lets you pick a build profile instead:
 
 Each profile runs as an independent matrix job: a from-scratch `download`
 stage followed by an offline `--network none` compile, uploading `packages/`,
-`targets/` and generated SHA256 checksums, retained for 30 days. Adding a new
-baseline/target combination means adding a `build/<helper>/Dockerfile` with
-the same `download` + `compile` stage layout and one entry each in the
-workflow's `resolve` and profile-mapping steps.
+`targets/`, the matching `OpenWrt-SDK` tarball under `sdk/` (for building
+out-of-tree ipk packages against that build), and generated SHA256 checksums,
+retained for 30 days. Adding a new baseline/target combination means adding a
+`build/<helper>/Dockerfile` with the same `download` + `compile` stage layout
+and one entry each in the workflow's `resolve` and profile-mapping steps.
 
 ### Source context
 

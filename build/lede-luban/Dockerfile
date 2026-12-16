@@ -87,5 +87,9 @@ RUN set -eu; \
     sz=$(stat -c%s "$f"); \
     echo "sysupgrade size: $sz bytes (partition limit 16187392)"; \
     [ "$sz" -le 16187392 ]
+RUN make sdk && echo LUAN_SDK_DONE
 USER root
-RUN mkdir -p /out/packages /out/targets && cp -a bin/packages/. /out/packages/ && cp -a bin/targets/ramips/mt7621/. /out/targets/
+RUN mkdir -p /out/packages /out/targets /out/sdk && \
+    cp -a bin/packages/. /out/packages/ && \
+    cp -a bin/targets/ramips/mt7621/. /out/targets/ && \
+    find /out/targets -maxdepth 1 -type f -name '*sdk*.tar.*' -exec mv -t /out/sdk/ {} +
