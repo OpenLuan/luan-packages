@@ -75,6 +75,13 @@ RUN set -eu; grep -qx 'CONFIG_TARGET_ramips_mt7621_DEVICE_jdcloud_re-cp-02=y' .c
     ! grep -Eq '^CONFIG_PACKAGE_(luci-ssl|libustream-mbedtls|libustream-wolfssl)=[ym]$' .config; \
     make download -j$(nproc) V=s; \
     make package/network/services/hostapd/download -j$(nproc) V=s; \
+    # libbpf: the iproute2 package dir (selected by CONFIG_PACKAGE_ip-tiny)
+    # lists libs/libbpf/compile as an unconditional prereq, but libbpf itself
+    # stays unselected (unlike jd01, whose ip-full pulls it in), so plain
+    # `make download` skips it and the offline world build then fails fetching
+    # it via git. Fetch it explicitly; the git-clone fallback tarball matches
+    # PKG_MIRROR_HASH (verified ef379723...).
+    make package/libs/libbpf/download V=s; \
     make package/luan/libcurl-impersonate/download -j$(nproc) V=s; \
     make tools/lz4/download V=s; \
     make -j$(nproc) V=s package/feeds/packages/acl/download package/feeds/packages/attr/download \
