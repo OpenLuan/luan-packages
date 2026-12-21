@@ -110,7 +110,7 @@ RUN set -eu; \
     sz=$(stat -c%s "$f"); \
     echo "sysupgrade size: $sz bytes (partition limit 16187392)"; \
     [ "$sz" -le 16187392 ]
-RUN make sdk && echo LUAN_SDK_DONE
+RUN make CONFIG_SDK=y target/compile && echo LUAN_SDK_DONE
 USER root
 RUN mkdir -p /out/packages /out/targets /out/sdk && \
     cp -a bin/packages/. /out/packages/ && \
