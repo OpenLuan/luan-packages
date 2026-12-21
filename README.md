@@ -17,7 +17,7 @@ OpenWrt feed packages for running [Luan](https://github.com/OpenLuan/luan) with 
 | `lua-openssl` | OpenSSL binding for Lua 5.3 |
 | `lua-lmd5` | Digest modules for Lua 5.3 |
 
-Upstream revisions and SHA256 hashes are declared in the package Makefiles. The current Luan package is `1.0-14`, pinned to public OpenLuan commit `23c3edfb1d0fb4c617fc9c24deb39c5cd7c305a8`; its GitHub codeload archive hash is `990b921ba1e772d9210adfb1689415983460ed9815a990fb92da71a33920b8d2`. LuaFan2 is `2.0.0-4`, pinned to `4519dda0559a1351d7ab66c27806009996145814`; its GitHub codeload archive hash is `5e21231df72ffdfe8d9b9ac8a89feca266ad3e5ca1339425d754adc1d9545055`. OpenWrt prepare/download fetches and verifies the public source archive; compile remains network-disabled. PVE testing reuses VM103 exclusively; temporary VMs104/105 were removed, and VM103's original disks and snapshots remain available for rollback.
+Upstream revisions and SHA256 hashes are declared in the package Makefiles. The current Luan package is `1.0-15`, pinned to public OpenLuan commit `e030dace70aedaf5c1e087b146c3a2860674e7ed`; its GitHub codeload archive hash is `3225d4314bf9c96d0a611ce3164f69adb1f0d55637986a8f1b5edb9ae2b3cdaa`. LuaFan2 is `2.0.0-4`, pinned to `4519dda0559a1351d7ab66c27806009996145814`; its GitHub codeload archive hash is `5e21231df72ffdfe8d9b9ac8a89feca266ad3e5ca1339425d754adc1d9545055`. OpenWrt prepare/download fetches and verifies the public source archive; compile remains network-disabled. PVE testing reuses VM103 exclusively; temporary VMs104/105 were removed, and VM103's original disks and snapshots remain available for rollback.
 
 The required OpenSSL and digest bindings are included here; the separate `luafan-packages` feed is not required. AES-GCM is built into LuaFan2, so no separate `lua-gcm` or `gcm.so` package is needed.
 
@@ -62,9 +62,9 @@ compile stage runs with `--network none` and consumes the cached source
 archive and its verified `PKG_MIRROR_HASH`; no local private checkout,
 GitHub token, or Docker-side source re-packaging is required.
 
-The pinned source is `23c3edfb1d0fb4c617fc9c24deb39c5cd7c305a8` and the
+The pinned source is `e030dace70aedaf5c1e087b146c3a2860674e7ed` and the
 GitHub codeload archive SHA256 is
-`990b921ba1e772d9210adfb1689415983460ed9815a990fb92da71a33920b8d2`.
+`3225d4314bf9c96d0a611ce3164f69adb1f0d55637986a8f1b5edb9ae2b3cdaa`.
 
 ### Prepare, then compile offline
 
@@ -177,7 +177,7 @@ Dependencies include the standard OpenWrt Lua 5.3, SQLite, OpenSSL, zlib, GNU li
 
 ## Validation and limitations
 
-- All three repository helpers passed from-scratch network-disabled full-image compilation, complete exported checksum verification and ten-package/firmware manifest checks with Luan release7. Their source pins have since advanced to Luan release14 and LuaFan2 release4; new MIPS/ARM64 full-image builds have not been rerun.
+- All three repository helpers passed from-scratch network-disabled full-image compilation, complete exported checksum verification and ten-package/firmware manifest checks with Luan release7. Their source pins have since advanced to Luan release15 and LuaFan2 release4; new MIPS/ARM64 full-image builds have not been rerun.
 - The OpenWrt 24.10 and 23.05 ARM64 exported root filesystems passed native-module checks and 68 isolated Luan tests each. These checks do not establish full ARM device/VM boot or networking behavior.
 - A separate workspace-local LEDE x86_64 workflow reused verified source downloads, built a fresh toolchain offline, and produced BIOS/EFI images. A fresh PVE VM passed boot/reboot, DHCP/DNS, LuCI and Luan login-page checks, native module checks and 68 isolated tests. The x86/PVE scripts are not shipped as repository build helpers; full browser authentication and all business API flows were not tested.
 - Official feeds use rolling branches, so bit-for-bit reproducibility is not claimed. Successful compilation is not a substitute for device-specific boot and upgrade validation.

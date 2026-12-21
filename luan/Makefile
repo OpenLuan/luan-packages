@@ -2,16 +2,16 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luan
 PKG_VERSION:=1.0
-PKG_RELEASE:=14
+PKG_RELEASE:=15
 PKG_MAINTAINER:=Sam Chang <sam.chang@me.com>
 
 # Public OpenLuan source pinned to an immutable commit and codeload archive.
-PKG_SOURCE_VERSION:=23c3edfb1d0fb4c617fc9c24deb39c5cd7c305a8
+PKG_SOURCE_VERSION:=e030dace70aedaf5c1e087b146c3a2860674e7ed
 PKG_SOURCE:=luan-$(PKG_SOURCE_VERSION).tar.gz
 PKG_SOURCE_URL:=https://codeload.github.com/OpenLuan/luan/tar.gz/
 PKG_SOURCE_URL_FILE:=$(PKG_SOURCE_VERSION)
 PKG_SOURCE_SUBDIR:=luan-$(PKG_SOURCE_VERSION)
-PKG_HASH:=990b921ba1e772d9210adfb1689415983460ed9815a990fb92da71a33920b8d2
+PKG_HASH:=3225d4314bf9c96d0a611ce3164f69adb1f0d55637986a8f1b5edb9ae2b3cdaa
 PKG_BUILD_DIR:=$(BUILD_DIR)/$(PKG_SOURCE_SUBDIR)
 
 include $(INCLUDE_DIR)/package.mk

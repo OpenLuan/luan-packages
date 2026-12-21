@@ -8,7 +8,7 @@ fi
 cd /home/docker/openwrt
 mkdir -p /out/packages /out/targets /out/sdk
 make -j6 V=s 2>&1 | tee /out/build.log
-make sdk 2>&1 | tee -a /out/sdk.log
+make CONFIG_SDK=y target/compile 2>&1 | tee -a /out/sdk.log
 cp -a bin/packages/. /out/packages/
 cp -a "bin/targets/$1/$2/." /out/targets/
 find /out/targets -maxdepth 1 -type f -name '*sdk*.tar.*' -exec mv -t /out/sdk/ {} +
