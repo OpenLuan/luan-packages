@@ -48,12 +48,14 @@ o.rmempty = false
 -- Activation key
 o = s:option(Value, "activation_key", translate("Activation Key"),
     translate("Required for the first user registration. A random key is generated on first start if empty."))
+o.template = "luan/key"
 o.password = true
 o.rmempty = true
 
 -- JWT secret
 o = s:option(Value, "jwt_secret", translate("JWT Secret"),
     translate("Persistent secret for signing login sessions. A random value is generated on first start if empty."))
+o.template = "luan/key"
 o.password = true
 o.rmempty = true
 

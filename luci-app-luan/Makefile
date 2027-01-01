@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-luan
 PKG_VERSION:=1.0
-PKG_RELEASE:=4
+PKG_RELEASE:=5
 PKG_MAINTAINER:=Sam Chang <sam.chang@me.com>
 
 include $(INCLUDE_DIR)/package.mk
@@ -41,6 +41,7 @@ define Package/luci-app-luan/install
 	$(INSTALL_DIR) $(1)/usr/lib/lua/luci/view/luan
 	$(INSTALL_DATA) ./luasrc/luci/view/luan/status.htm $(1)/usr/lib/lua/luci/view/luan/
 		$(INSTALL_DATA) ./luasrc/luci/view/luan/logs.htm $(1)/usr/lib/lua/luci/view/luan/
+		$(INSTALL_DATA) ./luasrc/luci/view/luan/key.htm $(1)/usr/lib/lua/luci/view/luan/
 endef
 
 define Package/luci-app-luan/postinst

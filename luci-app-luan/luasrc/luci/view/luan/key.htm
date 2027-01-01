@@ -1,0 +1,32 @@
+<%+cbi/valueheader%>
+<input type="password" class="cbi-input-text" id="<%=cbid%>" name="<%=cbid%>" value="<%=luci.util.pcdata(self:cfgvalue(section))%>" />
+<input type="button" class="cbi-button cbi-button-reset" value="<%:Randomize%>"
+    onclick="luan_randomize_key('<%=cbid%>')" />
+<script type="text/javascript">
+function luan_randomize_key(id) {
+    var input = document.getElementById(id);
+    var bytes = new Uint8Array(32);
+    var binary = '';
+    var value;
+    var i;
+
+    if (!window.crypto || !window.crypto.getRandomValues) {
+        alert('<%:Secure random generation is unavailable in this browser.%>');
+        return;
+    }
+
+    window.crypto.getRandomValues(bytes);
+    for (i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+    value = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+    if (input) {
+        input.value = value;
+        input.type = 'text';
+        input.focus();
+        input.select();
+    }
+}
+</script>
+<%+cbi/valuefooter%>
