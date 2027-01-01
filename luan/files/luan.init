@@ -6,7 +6,7 @@ START=99
 LUAN_ROOT=/usr/local/share/luan
 
 start_service() {
-	local port host enabled activation_key jwt_secret webroot workdir
+	local port host enabled activation_key jwt_secret webroot workdir sqlite_wal
 	config_load luan
 	config_get enabled main enabled 1
 	[ "$enabled" = "1" ] || return 0
@@ -16,6 +16,8 @@ start_service() {
 	config_get jwt_secret main jwt_secret ""
 	config_get webroot main webroot web
 	config_get workdir main workdir /usr/local/share/luan
+	config_get sqlite_wal main sqlite_wal 0
+	[ "$sqlite_wal" = "1" ] && sqlite_journal_mode=WAL || sqlite_journal_mode=DELETE
 	[ -n "$workdir" ] || workdir=/usr/local/share/luan
 	case "$workdir" in
 		/*) ;;
@@ -47,6 +49,7 @@ start_service() {
 		SERVICE_PORT="$port" \
 		ACTIVATION_KEY="$activation_key" \
 		JWT_SECRET="$jwt_secret" \
+		LUAN_SQLITE_JOURNAL_MODE="$sqlite_journal_mode" \
 		LUA_PATH="$LUAN_ROOT/?.lua;$LUAN_ROOT/?/init.lua;/usr/local/share/lua/5.3/?.lua;/usr/local/share/lua/5.3/?/init.lua;/usr/share/lua/5.3/?.lua;/usr/share/lua/5.3/?/init.lua;;" \
 		LUA_CPATH="/usr/local/lib/lua/5.3/?.so;/usr/lib/lua/5.3/?.so;/usr/lib/lua/?.so;;"
 	procd_set_param respawn

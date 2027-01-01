@@ -39,6 +39,12 @@ o = s:option(Value, "workdir", translate("Luan Work Directory"),
 o.default = "/usr/local/share/luan"
 o.rmempty = false
 
+-- SQLite journal mode. Disabled by default for flash filesystems such as JFFS2.
+o = s:option(Flag, "sqlite_wal", translate("SQLite WAL Mode"),
+    translate("Enable SQLite WAL mode for better concurrent read/write performance. Recommended only for local filesystems with reliable shared mmap and locking, such as ext4, f2fs, btrfs, UBIFS, or tmpfs. Keep disabled on JFFS2, NFS, CIFS/SMB, and other network filesystems; Luan defaults to DELETE mode there and upstream can fall back automatically on WAL I/O errors."))
+o.default = "0"
+o.rmempty = false
+
 -- Activation key
 o = s:option(Value, "activation_key", translate("Activation Key"),
     translate("Required for the first user registration. A random key is generated on first start if empty."))
